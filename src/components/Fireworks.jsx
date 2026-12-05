@@ -66,10 +66,10 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
         r.y += r.vy
         r.wob += 0.3
         // Spark trail behind the rising shell.
-        if (s.parts.length < MAX_PARTICLES) {
+        if (s.parts.length < MAX_PARTICLES && Math.random() < 0.45) {
           s.parts.push({
             x: r.x + rand(-1, 1), y: r.y + 2, vx: rand(-0.4, 0.4), vy: rand(0.4, 1.4),
-            life: 1, decay: rand(0.03, 0.06), size: rand(0.6, 1.3), drag: 0.94, g: 0.02,
+            life: 0.7, decay: rand(0.06, 0.1), size: rand(0.5, 1), drag: 0.94, g: 0.02,
             c: { h: 38, s: 100, l: 70 }, trail: [], twinkle: false,
           })
         }
@@ -136,9 +136,9 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
     }
 
     function explode(x, y, type, c) {
-      const scale = Math.min(Math.max(s.w / 900, 0.6), 1.25)
+      const scale = Math.min(Math.max(s.w / 900, 0.55), 1.1) * 0.85
       const c2 = Math.random() < 0.35 ? pick(COLOURS) : c
-      s.flashes.push({ x, y, r: 130 * scale, a: 0.35, c })
+      s.flashes.push({ x, y, r: 100 * scale, a: 0.2, c })
       // Each spark needs its own trail array.
       const add = (p) => s.parts.length < MAX_PARTICLES && s.parts.push({ ...p, trail: [] })
       const base = { drag: 0.965, g: 0.045, twinkle: false }
@@ -161,7 +161,7 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
         }
       } else if (type === 'willow') {
         const gold = { h: 40, s: 95, l: 58 }
-        for (let i = 0; i < 120; i++) {
+        for (let i = 0; i < 90; i++) {
           const a = rand(0, Math.PI * 2), sp = Math.sqrt(Math.random()) * 4.6 * scale
           add({ ...base, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: rand(0.005, 0.008),
             drag: 0.955, g: 0.028, size: 1.3, c: gold, tl: 26, twinkle: Math.random() < 0.3, l2: true })
@@ -177,14 +177,14 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
           }
         }
       } else if (type === 'crackle') {
-        for (let i = 0; i < 110; i++) {
+        for (let i = 0; i < 80; i++) {
           const a = rand(0, Math.PI * 2), sp = Math.sqrt(Math.random()) * 5 * scale
           add({ ...base, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: rand(0.012, 0.02),
             size: 1.3, c: { h: 50, s: 30, l: 92 }, tl: 6, twinkle: true })
         }
       } else {
         // Peony: an even sphere of stars; peony2 has a second colour core.
-        const n = 130
+        const n = 95
         for (let i = 0; i < n; i++) {
           const a = rand(0, Math.PI * 2)
           const sp = (Math.cbrt(Math.random()) * 5.6 + 0.4) * scale
@@ -235,8 +235,8 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
     let t
     const loop = () => {
       if (!document.hidden) {
-        s.launch?.()
-        if (Math.random() < 0.3) setTimeout(() => s.launch?.(), 240)
+        const side = () => (Math.random() < 0.5 ? rand(0.05, 0.27) : rand(0.73, 0.95))
+        s.launch?.(side(), rand(0.08, 0.3))
       }
       t = setTimeout(loop, rate * rand(0.7, 1.3))
     }
@@ -249,8 +249,8 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
     // Grand finale: a quick volley across the whole sky.
     finale: () => {
       const s = state.current
-      for (let i = 0; i < 14; i++) {
-        setTimeout(() => s.launch?.(0.08 + (i % 7) * 0.14 + rand(-0.04, 0.04), rand(0.08, 0.34)), i * 170)
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => s.launch?.(0.08 + (i % 7) * 0.14 + rand(-0.04, 0.04), rand(0.06, 0.26)), i * 200)
       }
     },
   }))

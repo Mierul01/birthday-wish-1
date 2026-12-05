@@ -42,7 +42,7 @@ export default function App() {
     setBlown(true)
     stopMic()
     setTimeout(() => fw.current?.finale(), 450)
-    setTimeout(() => fw.current?.finale(), 2600)
+    setTimeout(() => fw.current?.finale(), 3200)
   }
 
   const toggleMusic = () => {
@@ -104,7 +104,7 @@ export default function App() {
     <div className="page" onPointerDown={skyTap}>
       <div className="sky" aria-hidden />
       <Stars />
-      <Fireworks ref={fw} auto={opened && !reduce} rate={blown ? 900 : 1700} />
+      <Fireworks ref={fw} auto={opened && !reduce} rate={blown ? 1500 : 2600} />
       {opened && !reduce && <Petals />}
 
       <AnimatePresence>{!opened && <Envelope key="intro" name={card.name} onOpen={onOpen} reduce={reduce} />}</AnimatePresence>

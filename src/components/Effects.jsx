@@ -33,11 +33,11 @@ export function ShinyText({ children, className = '' }) {
 }
 
 // Gentle falling rose petals.
-const PETALS = Array.from({ length: 14 }, (_, i) => ({
-  left: (i * 37) % 100,
+const PETALS = Array.from({ length: 8 }, (_, i) => ({
+  left: (i * 37 + 6) % 100,
   delay: -((i * 1.9) % 14),
   dur: 11 + ((i * 7) % 8),
-  size: 12 + ((i * 5) % 10),
+  size: 9 + ((i * 5) % 7),
   drift: ((i % 2 ? 1 : -1) * (30 + ((i * 13) % 60))),
   hue: i % 3,
 }))

@@ -51,7 +51,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .petal {
   position: absolute; top: -6%;
   border-radius: 80% 0 80% 0;
-  opacity: 0.85;
+  opacity: 0.6;
   animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
 }
@@ -130,14 +130,14 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @keyframes shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 h1 {
   margin: 0; font-family: 'Fraunces', serif; font-weight: 900;
-  font-size: clamp(42px, 8.4vw, 96px); line-height: 1; letter-spacing: -0.02em;
+  font-size: clamp(40px, 7.4vw, 84px); line-height: 1; letter-spacing: -0.02em;
   color: #fff7ea;
   text-shadow: 0 0 30px rgba(243, 201, 120, 0.25), 0 4px 30px rgba(0, 0, 0, 0.6);
 }
 .split-word { display: inline-block; white-space: nowrap; }
 .name {
-  margin: -4px 0 0; font-family: 'Great Vibes', cursive;
-  font-size: clamp(54px, 11vw, 120px); line-height: 1.05;
+  margin: 2px 0 0; font-family: 'Great Vibes', cursive;
+  font-size: clamp(50px, 9.5vw, 104px); line-height: 1.1;
   background: linear-gradient(180deg, #ffe0b8 10%, #f7889f 75%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 0 18px rgba(242, 112, 138, 0.35));
@@ -150,16 +150,23 @@ h1 {
 }
 
 /* Cake and flowers */
+/* One arrangement on a table: the cake in the middle, a bouquet leaning in at each side. */
 .scene {
-  display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.1fr) minmax(0, 0.72fr);
-  align-items: end;
-  max-width: 940px; margin: -6px auto 0;
+  position: relative;
+  width: min(700px, 100%); margin: 10px auto 0;
+  padding-bottom: 6px;
 }
-.bq { position: relative; z-index: 1; }
+.scene::before {
+  content: ''; position: absolute; left: 4%; right: 4%; bottom: -6px; height: 34px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 70%);
+}
+.bq { position: absolute; bottom: 4%; width: 29%; z-index: 1; }
+.bq.left { left: 3%; }
+.bq.right { right: 3%; }
 .bouquet, .cake { display: block; width: 100%; height: auto; overflow: visible; }
-.bouquet.mirror { transform: scaleX(-1); }
-.cake-wrap { position: relative; z-index: 2; }
+.bq.left .bouquet { transform: rotate(-9deg); transform-origin: 50% 100%; }
+.bq.right .bouquet { transform: scaleX(-1) rotate(-9deg); transform-origin: 50% 100%; }
+.cake-wrap { position: relative; z-index: 2; width: 56%; margin: 0 auto; }
 .cake { cursor: pointer; }
 .cake.is-blown { cursor: default; }
 .table-glow {
@@ -254,13 +261,12 @@ h1 {
 .music:hover { border-color: var(--cream); }
 
 /* Phones: the bouquets tuck in behind the cake */
-@media (max-width: 860px) {
-  .scene { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.25fr) minmax(0, 0.6fr); }
-}
 @media (max-width: 600px) {
-  .scene { grid-template-columns: minmax(0, 0.42fr) minmax(0, 1.6fr) minmax(0, 0.42fr); margin: 14px -8px 0; }
-  .bq.left .bouquet { transform: translateX(30%) scale(1.45); transform-origin: 50% 100%; }
-  .bq.right .bouquet { transform: translateX(-30%) scale(-1.45, 1.45); transform-origin: 50% 100%; }
+  .scene { margin-top: 8px; }
+  .cake-wrap { width: 60%; }
+  .bq { width: 30%; bottom: 3%; }
+  .bq.left { left: 6%; }
+  .bq.right { right: 6%; }
   .btn-primary { padding: 14px 22px; font-size: 15px; }
   .letter { font-size: 16px; padding: 24px 18px 18px; }
 }
