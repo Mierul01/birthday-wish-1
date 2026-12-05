@@ -80,3 +80,17 @@ export function Stars() {
     </div>
   )
 }
+
+// Layered hills at dusk for the Senja style, with a few lit windows of a small town.
+export function Hills() {
+  return (
+    <svg className="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden>
+      <path d="M0,150 C180,90 330,120 480,140 C640,160 760,80 940,100 C1110,118 1260,150 1440,110 L1440,300 L0,300 Z" fill="#46507a" opacity=".55" />
+      <path d="M0,200 C160,160 300,170 470,190 C640,210 780,150 960,165 C1140,180 1290,205 1440,180 L1440,300 L0,300 Z" fill="#2a3358" />
+      <path d="M0,245 C200,225 380,235 560,248 C760,262 940,228 1120,236 C1260,242 1360,250 1440,244 L1440,300 L0,300 Z" fill="#161d38" />
+      {[[210, 228], [236, 232], [520, 244], [1010, 230], [1046, 226], [1190, 238]].map(([x, y], i) => (
+        <rect key={i} x={x} y={y} width="5" height="5" fill="#ffcf7a" opacity=".85" />
+      ))}
+    </svg>
+  )
+}

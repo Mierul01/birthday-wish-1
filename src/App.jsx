@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Mic, Music, Pause, Sparkles, Wind } from 'lucide-react'
+import { Mic, Music, Palette, Pause, Sparkles, Wind } from 'lucide-react'
 import { card } from './config.js'
 import Fireworks from './components/Fireworks.jsx'
 import Cake from './components/Cake.jsx'
 import Bouquet from './components/Bouquet.jsx'
 import Envelope from './components/Envelope.jsx'
-import { Petals, ShinyText, SplitText, Stars } from './components/Effects.jsx'
+import { Hills, Petals, ShinyText, SplitText, Stars } from './components/Effects.jsx'
 import { playTune, stopTune } from './music.js'
 
 const rise = (delay) => ({
@@ -15,7 +15,30 @@ const rise = (delay) => ({
   transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
 })
 
+const STYLES = { malam: 'Malam', senja: 'Senja' }
+function firstStyle() {
+  const q = new URLSearchParams(window.location.search).get('style')
+  if (q in STYLES) return q
+  try {
+    const saved = localStorage.getItem('card-style')
+    if (saved in STYLES) return saved
+  } catch {
+    /* storage blocked */
+  }
+  return 'malam'
+}
+
 export default function App() {
+  const [look, setLook] = useState(firstStyle)
+  const switchLook = () => {
+    const next = look === 'malam' ? 'senja' : 'malam'
+    setLook(next)
+    try {
+      localStorage.setItem('card-style', next)
+    } catch {
+      /* storage blocked */
+    }
+  }
   const reduce = useReducedMotion()
   const fw = useRef(null)
   const [opened, setOpened] = useState(false)
@@ -96,14 +119,15 @@ export default function App() {
 
   // Tap anywhere in the sky for one more firework.
   const skyTap = (e) => {
-    if (!opened || e.target.closest('button, .letter, .cake')) return
+    if (!opened || e.target.closest('button, .letter, .cake, .paper')) return
     fw.current?.launch(e.clientX / window.innerWidth, Math.min(e.clientY / window.innerHeight, 0.5))
   }
 
   return (
-    <div className="page" onPointerDown={skyTap}>
+    <div className={`page theme-${look}`} onPointerDown={skyTap}>
       <div className="sky" aria-hidden />
       <Stars />
+      {look === 'senja' && <Hills />}
       <Fireworks ref={fw} auto={opened && !reduce} rate={blown ? 1500 : 2600} />
       {opened && !reduce && <Petals />}
 
@@ -111,6 +135,7 @@ export default function App() {
 
       {opened && (
         <main className="card">
+          <div className={look === 'senja' ? 'paper' : 'stack'}>
           <header className="hero">
             <motion.p className="kicker" {...rise(0)}>
               <ShinyText>{today} · a little card for you</ShinyText>
@@ -180,12 +205,17 @@ export default function App() {
               </motion.section>
             )}
           </AnimatePresence>
+          </div>
 
           <button className="music" onClick={toggleMusic} aria-label={music ? 'Stop the song' : 'Play the birthday song'}>
             {music ? <Pause size={18} /> : <Music size={18} />}
           </button>
         </main>
       )}
+
+      <button className="style-switch" onClick={switchLook}>
+        <Palette size={16} /> {STYLES[look === 'malam' ? 'senja' : 'malam']}
+      </button>
     </div>
   )
 }

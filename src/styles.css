@@ -278,3 +278,105 @@ h1 {
   .stars i, .petal, .flame, .sway, .head, .shiny, .seal, .btn-quiet.live { animation: none !important; }
   .env-flap, .env-letter { transition: none; }
 }
+
+/* Style switch */
+.style-switch {
+  position: fixed; top: 14px; right: 16px; z-index: 12;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 999px;
+  color: var(--cream); font-size: 14px; font-weight: 500;
+  background: rgba(15, 26, 48, 0.6); border: 1px solid rgba(246, 234, 216, 0.22);
+  backdrop-filter: blur(6px);
+}
+.style-switch:hover { border-color: var(--cream); }
+.stack { display: contents; }
+
+/* ---------- Senja: a paper greeting card against a sunset ---------- */
+.theme-senja .sky {
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 88%, rgba(255, 214, 160, 0.7), transparent 70%),
+    linear-gradient(180deg, #0b1430 0%, #23365f 30%, #4d5b84 46%, #c27a73 66%, #ee9f7b 82%, #f8d3a1 100%);
+}
+.theme-senja .stars { -webkit-mask-image: linear-gradient(#000 0 28%, transparent 52%); mask-image: linear-gradient(#000 0 28%, transparent 52%); }
+.hills { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 26vh; z-index: 0; pointer-events: none; }
+
+.theme-senja .paper {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-areas: 'art hero' 'art actions' 'art letter';
+  grid-template-rows: auto auto 1fr;
+  align-content: center;
+  column-gap: 22px;
+  width: min(960px, 100%); margin: 0 auto;
+  padding: 30px 30px 26px;
+  text-align: left; color: var(--ink);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.7), transparent 40%),
+    linear-gradient(180deg, #fdf8ef, #f7eedf);
+  box-shadow:
+    0 40px 80px rgba(16, 12, 30, 0.45),
+    inset 0 0 0 10px #fbf4e8,
+    inset 0 0 0 11px rgba(190, 150, 80, 0.55);
+}
+.theme-senja .paper::after {
+  content: ''; position: absolute; top: -14px; left: 40px; width: 120px; height: 28px;
+  background: rgba(242, 160, 178, 0.7); transform: rotate(-4deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.theme-senja .hero { grid-area: hero; align-self: end; padding-top: 18px; }
+.theme-senja .scene { grid-area: art; align-self: center; width: 100%; margin: 0; }
+.theme-senja .scene::before { background: radial-gradient(ellipse at center, rgba(110, 70, 40, 0.3), transparent 70%); }
+.theme-senja .actions { grid-area: actions; justify-items: start; margin-top: 16px; }
+.theme-senja .actions-row { justify-content: flex-start; }
+.theme-senja .kicker { color: #8a776c; }
+.theme-senja .shiny { background-image: linear-gradient(100deg, #8a776c 40%, #c99a4a 50%, #8a776c 60%); }
+.theme-senja h1 {
+  font-family: 'Great Vibes', cursive; font-weight: 400;
+  font-size: clamp(50px, 6vw, 76px); line-height: 1.05; letter-spacing: 0;
+  color: #b8324f; text-shadow: none;
+}
+.theme-senja .name {
+  margin: 4px 0 0;
+  font-family: 'Fraunces', serif; font-style: italic; font-weight: 600;
+  font-size: clamp(40px, 5vw, 62px); line-height: 1.05; letter-spacing: -0.02em;
+  background: none; -webkit-text-fill-color: #2c2330; color: #2c2330; filter: none; padding: 0;
+}
+.theme-senja .age { -webkit-text-fill-color: #c99a4a; font-style: normal; }
+.theme-senja .hero::after {
+  content: ''; display: block; width: 64px; height: 2px; margin-top: 14px;
+  background: linear-gradient(90deg, #c99a4a, transparent);
+}
+.theme-senja .btn-primary { box-shadow: 0 10px 24px rgba(214, 80, 110, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.theme-senja .btn-quiet { color: #7a6a62; }
+.theme-senja .btn-quiet:hover { color: var(--ink); }
+.theme-senja .btn-quiet.live { color: #c2405c; }
+.theme-senja .wished { color: #a5772a; margin-top: 4px; }
+.theme-senja .letter {
+  grid-area: letter; align-self: start;
+  max-width: none; margin: 12px 0 0; padding: 0;
+  background: none; box-shadow: none; font-size: 16px; line-height: 1.7;
+}
+.theme-senja .letter::before, .theme-senja .doodle { display: none; }
+.theme-senja .letter-to { font-size: 20px; }
+.theme-senja .letter-from { font-size: 30px; }
+
+@media (max-width: 760px) {
+  .theme-senja .paper {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hero' 'art' 'actions' 'letter';
+    grid-template-rows: none;
+    padding: 24px 18px 20px; text-align: center;
+  }
+  .theme-senja .hero { padding-top: 6px; }
+  .theme-senja .hero::after { margin: 12px auto 0; }
+  .theme-senja .scene { margin-top: 10px; }
+  .theme-senja .actions { justify-items: center; }
+  .theme-senja .actions-row { justify-content: center; }
+  .theme-senja .letter { text-align: left; }
+  .theme-senja .paper::after { left: 50%; margin-left: -60px; }
+}
+@media (max-width: 600px) {
+  .style-switch { top: 10px; right: 10px; padding: 7px 12px; font-size: 13px; }
+}
