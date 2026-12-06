@@ -60,7 +60,7 @@ export default function App() {
     } catch {
       /* audio not available */
     }
-    if (!reduce) setTimeout(() => fw.current?.finale(), 500)
+    setTimeout(() => fw.current?.finale(), 500)
   }
 
   const onClose = () => {
