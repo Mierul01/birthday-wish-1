@@ -16,7 +16,7 @@ const rise = (delay) => ({
   transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
 })
 
-const STYLES = { kad: 'Kad', malam: 'Malam', senja: 'Senja' }
+const STYLES = { kad: 'Kad', kadgelap: 'Kad Gelap', malam: 'Malam', senja: 'Senja' }
 const ORDER = Object.keys(STYLES)
 function firstStyle() {
   const q = new URLSearchParams(window.location.search).get('style')
@@ -136,12 +136,14 @@ export default function App() {
     </button>
   )
 
-  if (look === 'kad') {
+  if (look === 'kad' || look === 'kadgelap') {
+    const dark = look === 'kadgelap'
     return (
-      <div className="page theme-kad" onPointerDown={skyTap}>
-        <Fireworks ref={fw} light auto={opened && !reduce} rate={blown ? 1500 : 2600} />
+      <div className={`page theme-kad ${dark ? 'dark' : ''}`} onPointerDown={skyTap}>
+        {dark && <Stars />}
+        <Fireworks ref={fw} light={!dark} auto={opened && !reduce} rate={blown ? 1500 : 2600} />
         <GreetingCard card={card} opened={opened} onOpen={onOpen} blown={blown} onBlow={blow}
-          listening={listening} onMic={startMic} reduce={reduce} />
+          listening={listening} onMic={startMic} reduce={reduce} dark={dark} />
         {opened && musicBtn}
         {switcher}
       </div>
