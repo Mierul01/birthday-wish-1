@@ -3,12 +3,16 @@
 const params = new URLSearchParams(window.location.search)
 
 export const card = {
-  name: params.get('name') || 'Adik',
+  name: params.get('name') || 'Ain Aleesya',
   age: params.get('age') || '',
   from: params.get('from') || 'Abang',
+  // Heading at the top of the note inside the card.
+  title: 'Sanah Helwahh',
+  hearts: '🤍❤️',
   wishes: [
-    'Semoga hari ini penuh dengan gelak tawa, kek yang sedap dan orang yang sayang kamu.',
-    'You are growing up so fast, but you will always be my little sister. Stay kind, stay brave, and never stop being you.',
-    'May every wish you make tonight come true, one by one.',
+    'Semoga panjang umur, dimurahkan rezeki, dikurniakan kesihatan yang baik dan sentiasa berada dalam rahmat serta lindungan Allah SWT.',
+    'Semoga segala urusan dipermudahkan, setiap impian tercapai dan segala doa yang baik dimakbulkan. Semoga menjadi anak yang solehah, membanggakan Mama dan Abah serta berjaya di dunia dan akhirat.',
+    'Semoga dengan bertambahnya usia, buatkan diri menjadi semakin rajin tanpa mengeluh, semakin sabar tanpa mudah marah, semakin matang dalam setiap tindakan dan semakin rajin bangun awal pagi tanpa perlu dikejutkan berkali-kali.',
+    'May Allah bless every step of your journey and fill your heart with endless happiness. Enjoy your special day, keep smiling and always take good care of yourself. Be happyy! 🎉💐',
   ],
 }

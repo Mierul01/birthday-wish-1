@@ -484,15 +484,23 @@ h1 {
 
 /* Inside right: the note */
 .note {
-  height: 100%; padding: 12cqi 9cqi 9cqi;
-  display: flex; flex-direction: column; justify-content: center;
+  height: 100%; padding: 10cqi 8cqi 9cqi;
+  display: flex; flex-direction: column;
+  /* A long message scrolls inside the page; the fade hints there is more below. */
+  overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, #000 88%, transparent);
   font-family: 'Patrick Hand', cursive; color: #4a4040;
 }
 .note p { margin: 0; }
 .note-title { font-size: 9.5cqi; line-height: 1.05; color: #e0783a; text-align: center; letter-spacing: 0.02em; }
 .note-to { font-size: 8cqi; line-height: 1.1; color: #3f8fd0; text-align: center; margin-bottom: 5cqi !important; }
 .note-age { color: #e0783a; }
-.note-line { font-size: max(13px, 4.6cqi); line-height: 1.45; margin-bottom: 2.6cqi !important; }
+.note::-webkit-scrollbar { display: none; }
+.note > :first-child { margin-top: auto !important; }
+.note > :last-child { margin-bottom: auto !important; padding-bottom: 6cqi; }
+.note-line { font-size: max(13px, 4.2cqi); line-height: 1.42; margin-bottom: 2.4cqi !important; }
+.note-hearts { font-size: 0.75em; }
 .note-from { font-size: 5.2cqi; text-align: right; margin-top: 2cqi !important; color: #6b5a55; }
 
 .gc-hint { margin: 0; color: #8b3a57; font-size: 15px; transition: opacity 0.4s; }

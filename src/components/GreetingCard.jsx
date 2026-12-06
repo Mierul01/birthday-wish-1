@@ -146,9 +146,10 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
           {/* Right-hand (or lower) inside page: the handwritten note */}
           <div className="gc-page gc-inside">
             <div className="note">
-              <p className="note-title">Happy Birthday</p>
+              <p className="note-title">{card.title || 'Happy Birthday'}</p>
               <p className="note-to">
                 To {card.name}
+                {card.hearts && <span className="note-hearts"> {card.hearts}</span>}
                 {card.age && <span className="note-age"> · {card.age}</span>}
               </p>
               {card.wishes.map((w, i) => (
