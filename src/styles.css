@@ -499,24 +499,23 @@ h1 {
 .gc-hint.gone { opacity: 0; }
 
 /* Phones: the card folds at the top and opens upwards */
+/* Phones: the card still opens sideways like a book. Only one page fits the
+   screen, so it shows the cake page first and slides across to the note. */
+.page-nav { display: none; }
 @media (max-width: 720px) {
-  .gc-stage { padding: 56px 16px 24px; gap: 34px; }
+  .gc-stage { padding: 60px 16px 28px; gap: 30px; }
   .theme-kad .music { width: 40px; height: 40px; right: 8px; bottom: 8px; }
-  .gc-wrap { --w: min(300px, 82vw, 32svh); }
-  .gc { transform: rotateX(12deg) rotateZ(-1.5deg); }
-  .gc:not(.open):hover { transform: rotateX(8deg); }
-  .gc.open { transform: translateY(50%) rotateX(4deg); }
-  .gc-cover { transform-origin: 50% 0; }
-  .gc.open .gc-cover { transform: rotateX(180deg); }
-  .face.back {
-    transform: rotateX(180deg);
-    background: linear-gradient(0deg, rgba(90, 50, 40, 0.1), transparent 9%), #fffcf6;
+  .gc-wrap { --w: min(320px, 84vw, 56svh); }
+  .gc { transform: rotateX(8deg) rotateY(-10deg) rotateZ(1deg); }
+  .gc:not(.open):hover { transform: rotateX(6deg) rotateY(-6deg); }
+  .gc.open { transform: translateX(100%) rotateX(4deg); }
+  .gc.open.at-note { transform: translateX(0) rotateX(4deg); }
+  .page-nav {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 0; background: none; padding: 6px 4px;
+    font-family: 'Patrick Hand', cursive; font-size: 16px; color: #3f8fd0;
   }
-  .gc-inside {
-    background:
-      linear-gradient(180deg, rgba(90, 50, 40, 0.1), transparent 9%),
-      #fffcf6;
-  }
+  .note .page-nav { align-self: flex-start; margin-top: 3cqi; }
   .gc.open + .gc-hint, .gc-hint.gone { display: none; }
 }
 
@@ -525,3 +524,21 @@ h1 {
 }
 /* In the Kad style the sparks fly in front of the card, or the open card would hide them. */
 .theme-kad .fireworks { z-index: 3; }
+
+/* Kad Gelap: the same paper card under a warm lamp on a dark night */
+.theme-kad.dark {
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 46%, rgba(255, 196, 140, 0.16), transparent 70%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(242, 112, 138, 0.12), transparent 70%),
+    linear-gradient(180deg, #06070d, #0d1120 60%, #141a2e);
+}
+.theme-kad.dark .style-switch, .theme-kad.dark .music {
+  color: var(--cream); background: rgba(15, 26, 48, 0.6); border-color: rgba(246, 234, 216, 0.22);
+}
+.theme-kad.dark .style-switch:hover, .theme-kad.dark .music:hover { border-color: var(--cream); }
+.theme-kad.dark .gc-hint { color: var(--muted); }
+.theme-kad.dark .gc-inside, .theme-kad.dark .face.front {
+  box-shadow: 0 34px 60px rgba(0, 0, 0, 0.6), 0 0 80px rgba(255, 196, 140, 0.1);
+}
+/* Night sparks glow behind the card, like the Malam style. */
+.theme-kad.dark .fireworks { z-index: 1; }

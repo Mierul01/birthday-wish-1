@@ -1,8 +1,9 @@
 // "Kad" style: a folded paper greeting card on a pink table. Tap it and the
 // cover swings open in 3D (sideways on wide screens, upwards on phones).
 // Inside: the real cake to blow out on the left, a handwritten note on the right.
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Mic, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Mic, Sparkles } from 'lucide-react'
 import Cake from './Cake.jsx'
 
 // Flat-style cover drawing: a little cake between two flower sprigs.
@@ -61,9 +62,21 @@ function CoverArt() {
   )
 }
 
-export default function GreetingCard({ card, opened, onOpen, blown, onBlow, listening, onMic, reduce }) {
+export default function GreetingCard({ card, opened, onOpen, blown, onBlow, listening, onMic, reduce, dark }) {
+  // Phones show one page at a time: the cake first, then the note once the wish is made.
+  const [atNote, setAtNote] = useState(false)
+  useEffect(() => {
+    if (!blown) return
+    const t = setTimeout(() => setAtNote(true), 1800)
+    return () => clearTimeout(t)
+  }, [blown])
+  const go = (note) => (e) => {
+    e.stopPropagation()
+    setAtNote(note)
+  }
+
   return (
-    <div className="gc-stage">
+    <div className={`gc-stage ${dark ? 'dark' : ''}`}>
       <motion.div
         className="gc-wrap"
         initial={{ opacity: 0, y: 30 }}
@@ -71,7 +84,7 @@ export default function GreetingCard({ card, opened, onOpen, blown, onBlow, list
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
         <div
-          className={`gc ${opened ? 'open' : ''} ${reduce ? 'still' : ''}`}
+          className={`gc ${opened ? 'open' : ''} ${atNote ? 'at-note' : ''} ${reduce ? 'still' : ''}`}
           onClick={() => !opened && onOpen()}
           role={opened ? undefined : 'button'}
           tabIndex={opened ? undefined : 0}
@@ -105,6 +118,9 @@ export default function GreetingCard({ card, opened, onOpen, blown, onBlow, list
               >
                 - {card.from}
               </motion.p>
+              <button className="page-nav" onClick={go(false)}>
+                <ArrowLeft size={15} /> back to the cake
+              </button>
             </div>
           </div>
 
@@ -129,9 +145,14 @@ export default function GreetingCard({ card, opened, onOpen, blown, onBlow, list
                   </button>
                 </div>
               ) : (
-                <p className="gc-wished">
-                  <Sparkles size={15} /> Wish made!
-                </p>
+                <div className="gc-actions">
+                  <p className="gc-wished">
+                    <Sparkles size={15} /> Wish made!
+                  </p>
+                  <button className="page-nav" onClick={go(true)}>
+                    read your message <ArrowRight size={15} />
+                  </button>
+                </div>
               )}
             </div>
           </div>
