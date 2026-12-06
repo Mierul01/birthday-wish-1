@@ -246,7 +246,7 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
               {!blown ? (
                 <div className="gc-actions">
                   <button className="btn-primary small" onClick={(e) => (e.stopPropagation(), onBlow())}>
-                    Make a wish &amp; blow
+                    Blow out the candles
                   </button>
                   <button className={`btn-quiet small ${listening ? 'live' : ''}`} onClick={(e) => (e.stopPropagation(), onMic())}>
                     <Mic size={14} /> {listening ? 'Blow now…' : 'or blow into the mic'}
@@ -255,7 +255,7 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
               ) : (
                 <div className="gc-actions">
                   <p className="gc-wished">
-                    <Sparkles size={15} /> Wish made!
+                    <Sparkles size={15} /> Candles out!
                   </p>
                   <button className="page-nav" onClick={go(true)}>
                     read your message <ArrowRight size={15} />

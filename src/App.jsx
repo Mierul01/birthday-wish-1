@@ -206,7 +206,7 @@ export default function App() {
               {!blown ? (
                 <motion.div key="wish" className="actions-row" exit={{ opacity: 0, y: -10 }}>
                   <button className="btn-primary" onClick={blow}>
-                    <Wind size={18} /> Make a wish &amp; blow the candles
+                    <Wind size={18} /> Blow out the candles
                   </button>
                   <button className={`btn-quiet ${listening ? 'live' : ''}`} onClick={startMic}>
                     <Mic size={16} /> {listening ? 'Listening… blow now' : 'Or blow into the mic'}
@@ -214,7 +214,7 @@ export default function App() {
                 </motion.div>
               ) : (
                 <motion.p key="done" className="wished" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-                  <Sparkles size={18} /> Wish made. Tap the sky for more fireworks.
+                  <Sparkles size={18} /> Candles out. Tap the sky for more fireworks.
                 </motion.p>
               )}
             </AnimatePresence>
