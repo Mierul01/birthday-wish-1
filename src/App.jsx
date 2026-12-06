@@ -7,6 +7,7 @@ import Cake from './components/Cake.jsx'
 import Bouquet from './components/Bouquet.jsx'
 import Envelope from './components/Envelope.jsx'
 import GreetingCard from './components/GreetingCard.jsx'
+import PartyDecor from './components/PartyDecor.jsx'
 import { Hills, Petals, ShinyText, SplitText, Stars } from './components/Effects.jsx'
 import { playTune, stopTune } from './music.js'
 
@@ -60,6 +61,13 @@ export default function App() {
       /* audio not available */
     }
     if (!reduce) setTimeout(() => fw.current?.finale(), 500)
+  }
+
+  const onClose = () => {
+    setOpened(false)
+    stopTune()
+    setMusic(false)
+    stopMic()
   }
 
   const blow = () => {
@@ -141,8 +149,9 @@ export default function App() {
     return (
       <div className={`page theme-kad ${dark ? 'dark' : ''}`} onPointerDown={skyTap}>
         {dark && <Stars />}
+        <PartyDecor />
         <Fireworks ref={fw} light={!dark} auto={opened && !reduce} rate={blown ? 1500 : 2600} />
-        <GreetingCard card={card} opened={opened} onOpen={onOpen} blown={blown} onBlow={blow}
+        <GreetingCard card={card} opened={opened} onOpen={onOpen} onClose={onClose} blown={blown} onBlow={blow}
           listening={listening} onMic={startMic} reduce={reduce} dark={dark} />
         {opened && musicBtn}
         {switcher}

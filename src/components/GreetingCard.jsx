@@ -1,9 +1,9 @@
 // "Kad" style: a folded paper greeting card on a pink table. Tap it and the
 // cover swings open in 3D (sideways on wide screens, upwards on phones).
 // Inside: the real cake to blow out on the left, a handwritten note on the right.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Mic, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Mic, Sparkles, X } from 'lucide-react'
 import Cake from './Cake.jsx'
 
 // Flat-style cover drawing: a little cake between two flower sprigs.
@@ -62,17 +62,60 @@ function CoverArt() {
   )
 }
 
-export default function GreetingCard({ card, opened, onOpen, blown, onBlow, listening, onMic, reduce, dark }) {
+const isPhone = () => window.matchMedia('(max-width: 720px)').matches
+
+export default function GreetingCard({ card, opened, onOpen, onClose, blown, onBlow, listening, onMic, reduce, dark }) {
   // Phones show one page at a time: the cake first, then the note once the wish is made.
   const [atNote, setAtNote] = useState(false)
+
+  // Each step (open card, then the note on phones) is a browser history entry, so the
+  // phone's Back button steps back through the card and finally closes it.
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
   useEffect(() => {
-    if (!blown) return
-    const t = setTimeout(() => setAtNote(true), 1800)
+    // A reload keeps the old history entry; start from a closed card.
+    if (history.state?.card) history.replaceState(null, '')
+    const onPop = (e) => {
+      const step = e.state?.card
+      if (step === 'note') setAtNote(true)
+      else if (step === 'open') setAtNote(false)
+      else {
+        setAtNote(false)
+        closeRef.current()
+      }
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  useEffect(() => {
+    if (opened && !history.state?.card) history.pushState({ card: 'open' }, '')
+  }, [opened])
+
+  const showNote = () => {
+    if (!isPhone()) return
+    if (history.state?.card !== 'note') history.pushState({ card: 'note' }, '')
+    setAtNote(true)
+  }
+  useEffect(() => {
+    if (!blown || !opened) return
+    const t = setTimeout(showNote, 1800)
     return () => clearTimeout(t)
-  }, [blown])
+  }, [blown, opened])
+
   const go = (note) => (e) => {
     e.stopPropagation()
-    setAtNote(note)
+    if (note) showNote()
+    else if (history.state?.card === 'note') history.back()
+    else setAtNote(false)
+  }
+  const close = (e) => {
+    e.stopPropagation()
+    const depth = history.state?.card === 'note' ? 2 : history.state?.card === 'open' ? 1 : 0
+    if (depth) history.go(-depth)
+    else {
+      setAtNote(false)
+      onClose()
+    }
   }
 
   return (
@@ -158,7 +201,13 @@ export default function GreetingCard({ card, opened, onOpen, blown, onBlow, list
           </div>
         </div>
       </motion.div>
-      <p className={`gc-hint ${opened ? 'gone' : ''}`}>Tap the card to open it</p>
+      {opened ? (
+        <button className="gc-close" onClick={close}>
+          <X size={15} /> Close the card
+        </button>
+      ) : (
+        <p className="gc-hint">Tap the card to open it</p>
+      )}
     </div>
   )
 }
