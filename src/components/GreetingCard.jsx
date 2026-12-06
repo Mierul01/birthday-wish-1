@@ -1,0 +1,143 @@
+// "Kad" style: a folded paper greeting card on a pink table. Tap it and the
+// cover swings open in 3D (sideways on wide screens, upwards on phones).
+// Inside: the real cake to blow out on the left, a handwritten note on the right.
+import { motion } from 'motion/react'
+import { Mic, Sparkles } from 'lucide-react'
+import Cake from './Cake.jsx'
+
+// Flat-style cover drawing: a little cake between two flower sprigs.
+function CoverArt() {
+  const flower = (x, y, r, c) => (
+    <g transform={`translate(${x} ${y})`}>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse key={a} cx="0" cy={-r * 0.62} rx={r * 0.42} ry={r * 0.62} fill={c} transform={`rotate(${a})`} />
+      ))}
+      <circle r={r * 0.32} fill="#f2b33d" />
+    </g>
+  )
+  const buds = (x, y) =>
+    [[0, 0], [5, -4], [-4, -6], [2, -10], [8, -9], [-7, -1]].map(([dx, dy], i) => (
+      <circle key={`${x}${i}`} cx={x + dx} cy={y + dy} r="2.6" fill="#f2c230" />
+    ))
+  return (
+    <svg className="cover-art" viewBox="0 0 220 200" aria-hidden>
+      {/* sprigs */}
+      <path d="M58,150 C50,120 44,96 30,70" stroke="#8aa77c" strokeWidth="2.4" fill="none" />
+      <path d="M50,118 C40,112 32,114 24,108" stroke="#8aa77c" strokeWidth="2" fill="none" />
+      <path d="M162,150 C170,118 178,98 192,76" stroke="#8aa77c" strokeWidth="2.4" fill="none" />
+      <path d="M172,116 C184,110 192,112 198,104" stroke="#8aa77c" strokeWidth="2" fill="none" />
+      <ellipse cx="40" cy="98" rx="10" ry="4.5" fill="#9fbc8f" transform="rotate(-40 40 98)" />
+      <ellipse cx="182" cy="100" rx="10" ry="4.5" fill="#9fbc8f" transform="rotate(40 182 100)" />
+      {flower(30, 68, 15, '#ef9aa8')}
+      {flower(194, 74, 14, '#f4b8a0')}
+      {flower(22, 108, 10, '#f7c6cf')}
+      {buds(198, 104)}
+      {buds(48, 84)}
+
+      {/* plate and cake */}
+      <ellipse cx="110" cy="166" rx="66" ry="9" fill="#e9dccf" />
+      <rect x="62" y="116" width="96" height="48" rx="6" fill="#f6d7c6" />
+      <path d="M62,124 h96 v6 c-6,0 -6,10 -12,10 s-6,-10 -12,-10 -6,14 -12,14 -6,-14 -12,-14 -6,8 -12,8 -6,-8 -12,-8 -6,12 -12,12 -6,-12 -12,-12z" fill="#ec8f94" />
+      <rect x="62" y="116" width="96" height="10" rx="5" fill="#ec8f94" />
+      <rect x="80" y="84" width="60" height="34" rx="5" fill="#fbeadf" />
+      <path d="M80,90 h60 v4 c-5,0 -5,7 -10,7 s-5,-7 -10,-7 -5,10 -10,10 -5,-10 -10,-10 -5,6 -10,6 -5,-6 -10,-6z" fill="#fff" />
+      {[96, 110, 124].map((x, i) => (
+        <g key={x}>
+          <rect x={x - 2.5} y="66" width="5" height="19" rx="1.5" fill={['#7fb8d8', '#f2b33d', '#ef9aa8'][i]} />
+          <path d={`M${x},52 c5,6 4,11 0,13 c-4,-2 -5,-7 0,-13z`} fill="#f5a623" />
+          <path d={`M${x},57 c2,3 2,6 0,7 c-2,-1 -2,-4 0,-7z`} fill="#fff3c4" />
+        </g>
+      ))}
+      <circle cx="80" cy="146" r="3" fill="#fff" opacity=".8" />
+      <circle cx="100" cy="150" r="3" fill="#fff" opacity=".8" />
+      <circle cx="120" cy="146" r="3" fill="#fff" opacity=".8" />
+      <circle cx="140" cy="150" r="3" fill="#fff" opacity=".8" />
+
+      {/* confetti */}
+      {[[70, 40, '#7fb8d8'], [150, 34, '#ef9aa8'], [176, 140, '#f2b33d'], [40, 150, '#7fb8d8'], [118, 26, '#9fbc8f']].map(([x, y, c], i) => (
+        <rect key={i} x={x} y={y} width="6" height="3" rx="1" fill={c} transform={`rotate(${i * 37} ${x} ${y})`} />
+      ))}
+    </svg>
+  )
+}
+
+export default function GreetingCard({ card, opened, onOpen, blown, onBlow, listening, onMic, reduce }) {
+  return (
+    <div className="gc-stage">
+      <motion.div
+        className="gc-wrap"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div
+          className={`gc ${opened ? 'open' : ''} ${reduce ? 'still' : ''}`}
+          onClick={() => !opened && onOpen()}
+          role={opened ? undefined : 'button'}
+          tabIndex={opened ? undefined : 0}
+          aria-label={opened ? undefined : 'Open the birthday card'}
+          onKeyDown={(e) => !opened && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
+        >
+          {/* Right-hand (or lower) inside page: the handwritten note */}
+          <div className="gc-page gc-inside">
+            <div className="note">
+              <p className="note-title">Happy Birthday</p>
+              <p className="note-to">
+                To {card.name}
+                {card.age && <span className="note-age"> · {card.age}</span>}
+              </p>
+              {card.wishes.map((w, i) => (
+                <motion.p
+                  key={i}
+                  className="note-line"
+                  initial={false}
+                  animate={opened ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                  transition={{ delay: opened ? 0.9 + i * 0.25 : 0, duration: 0.5 }}
+                >
+                  {w}
+                </motion.p>
+              ))}
+              <motion.p
+                className="note-from"
+                initial={false}
+                animate={opened ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ delay: opened ? 0.9 + card.wishes.length * 0.25 : 0 }}
+              >
+                - {card.from}
+              </motion.p>
+            </div>
+          </div>
+
+          {/* The cover: front art, and the cake on its back */}
+          <div className="gc-cover">
+            <div className="gc-page face front">
+              <p className="cover-title">Happy Birthday</p>
+              <CoverArt />
+              <p className="cover-for">for {card.name}</p>
+            </div>
+            <div className="gc-page face back">
+              <div className="gc-cake">
+                <Cake name={card.name} blown={blown} onBlow={onBlow} />
+              </div>
+              {!blown ? (
+                <div className="gc-actions">
+                  <button className="btn-primary small" onClick={(e) => (e.stopPropagation(), onBlow())}>
+                    Make a wish &amp; blow
+                  </button>
+                  <button className={`btn-quiet small ${listening ? 'live' : ''}`} onClick={(e) => (e.stopPropagation(), onMic())}>
+                    <Mic size={14} /> {listening ? 'Blow now…' : 'or blow into the mic'}
+                  </button>
+                </div>
+              ) : (
+                <p className="gc-wished">
+                  <Sparkles size={15} /> Wish made!
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+      <p className={`gc-hint ${opened ? 'gone' : ''}`}>Tap the card to open it</p>
+    </div>
+  )
+}

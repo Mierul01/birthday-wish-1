@@ -6,6 +6,7 @@ import Fireworks from './components/Fireworks.jsx'
 import Cake from './components/Cake.jsx'
 import Bouquet from './components/Bouquet.jsx'
 import Envelope from './components/Envelope.jsx'
+import GreetingCard from './components/GreetingCard.jsx'
 import { Hills, Petals, ShinyText, SplitText, Stars } from './components/Effects.jsx'
 import { playTune, stopTune } from './music.js'
 
@@ -15,7 +16,8 @@ const rise = (delay) => ({
   transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
 })
 
-const STYLES = { malam: 'Malam', senja: 'Senja' }
+const STYLES = { kad: 'Kad', malam: 'Malam', senja: 'Senja' }
+const ORDER = Object.keys(STYLES)
 function firstStyle() {
   const q = new URLSearchParams(window.location.search).get('style')
   if (q in STYLES) return q
@@ -25,13 +27,13 @@ function firstStyle() {
   } catch {
     /* storage blocked */
   }
-  return 'malam'
+  return 'kad'
 }
 
 export default function App() {
   const [look, setLook] = useState(firstStyle)
   const switchLook = () => {
-    const next = look === 'malam' ? 'senja' : 'malam'
+    const next = ORDER[(ORDER.indexOf(look) + 1) % ORDER.length]
     setLook(next)
     try {
       localStorage.setItem('card-style', next)
@@ -119,8 +121,31 @@ export default function App() {
 
   // Tap anywhere in the sky for one more firework.
   const skyTap = (e) => {
-    if (!opened || e.target.closest('button, .letter, .cake, .paper')) return
+    if (!opened || e.target.closest('button, .letter, .cake, .paper, .gc')) return
     fw.current?.launch(e.clientX / window.innerWidth, Math.min(e.clientY / window.innerHeight, 0.5))
+  }
+
+  const switcher = (
+    <button className="style-switch" onClick={switchLook}>
+      <Palette size={16} /> {STYLES[ORDER[(ORDER.indexOf(look) + 1) % ORDER.length]]}
+    </button>
+  )
+  const musicBtn = (
+    <button className="music" onClick={toggleMusic} aria-label={music ? 'Stop the song' : 'Play the birthday song'}>
+      {music ? <Pause size={18} /> : <Music size={18} />}
+    </button>
+  )
+
+  if (look === 'kad') {
+    return (
+      <div className="page theme-kad" onPointerDown={skyTap}>
+        <Fireworks ref={fw} light auto={opened && !reduce} rate={blown ? 1500 : 2600} />
+        <GreetingCard card={card} opened={opened} onOpen={onOpen} blown={blown} onBlow={blow}
+          listening={listening} onMic={startMic} reduce={reduce} />
+        {opened && musicBtn}
+        {switcher}
+      </div>
+    )
   }
 
   return (
@@ -207,15 +232,11 @@ export default function App() {
           </AnimatePresence>
           </div>
 
-          <button className="music" onClick={toggleMusic} aria-label={music ? 'Stop the song' : 'Play the birthday song'}>
-            {music ? <Pause size={18} /> : <Music size={18} />}
-          </button>
+          {musicBtn}
         </main>
       )}
 
-      <button className="style-switch" onClick={switchLook}>
-        <Palette size={16} /> {STYLES[look === 'malam' ? 'senja' : 'malam']}
-      </button>
+      {switcher}
     </div>
   )
 }

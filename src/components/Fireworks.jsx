@@ -15,9 +15,11 @@ const COLOURS = [
 const TYPES = ['peony', 'peony', 'ring', 'willow', 'palm', 'crackle', 'peony2']
 const MAX_PARTICLES = 2200
 const rand = (a, b) => a + Math.random() * (b - a)
+// On a light background, sparks are drawn in deeper colours so they still show.
+const toLight = (c) => ({ h: c.h, s: Math.min(c.s + 5, 100), l: Math.max(Math.min(c.l - 18, 50), 40) })
 const pick = (arr) => arr[(Math.random() * arr.length) | 0]
 
-function Fireworks({ auto = false, rate = 1300 }, ref) {
+function Fireworks({ auto = false, rate = 1300, light = false }, ref) {
   const canvasRef = useRef(null)
   const state = useRef({ rockets: [], parts: [], flashes: [], w: 0, h: 0, raf: 0, running: false })
 
@@ -43,9 +45,10 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
       ctx.globalCompositeOperation = 'destination-out'
       ctx.fillStyle = 'rgba(0,0,0,0.22)'
       ctx.fillRect(0, 0, w, h)
-      ctx.globalCompositeOperation = 'lighter'
+      ctx.globalCompositeOperation = s.light ? 'source-over' : 'lighter'
 
       // Bursts light up the sky for a moment.
+      if (s.light) s.flashes.length = 0
       s.flashes = s.flashes.filter((f) => {
         f.a *= 0.86
         const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r)
@@ -70,10 +73,10 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
           s.parts.push({
             x: r.x + rand(-1, 1), y: r.y + 2, vx: rand(-0.4, 0.4), vy: rand(0.4, 1.4),
             life: 0.7, decay: rand(0.06, 0.1), size: rand(0.5, 1), drag: 0.94, g: 0.02,
-            c: { h: 38, s: 100, l: 70 }, trail: [], twinkle: false,
+            c: s.light ? { h: 30, s: 95, l: 50 } : { h: 38, s: 100, l: 70 }, trail: [], twinkle: false,
           })
         }
-        ctx.strokeStyle = 'hsla(45,100%,88%,0.95)'
+        ctx.strokeStyle = s.light ? 'hsla(28,90%,48%,0.9)' : 'hsla(45,100%,88%,0.95)'
         ctx.lineWidth = 2
         ctx.beginPath()
         ctx.moveTo(r.px, r.py)
@@ -96,12 +99,13 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
         p.life -= p.decay
 
         let a = Math.max(p.life, 0)
+        const size = s.light ? p.size * 1.4 : p.size
         if (p.twinkle && p.life < 0.55) a *= Math.random() < 0.5 ? 0.15 : 1.2
         const l = p.l2 ? p.c.l + (1 - p.life) * 10 : p.c.l
 
         if (p.trail.length > 2) {
-          ctx.strokeStyle = `hsla(${p.c.h},${p.c.s}%,${l}%,${a * 0.55})`
-          ctx.lineWidth = p.size
+          ctx.strokeStyle = `hsla(${p.c.h},${p.c.s}%,${l}%,${a * (s.light ? 0.75 : 0.55)})`
+          ctx.lineWidth = size
           ctx.beginPath()
           ctx.moveTo(p.trail[0], p.trail[1])
           for (let i = 2; i < p.trail.length; i += 2) ctx.lineTo(p.trail[i], p.trail[i + 1])
@@ -109,13 +113,13 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
           ctx.stroke()
         }
         // Soft halo plus a hot white-ish core gives each spark its glow.
-        ctx.fillStyle = `hsla(${p.c.h},${p.c.s}%,${l}%,${a * 0.22})`
+        ctx.fillStyle = `hsla(${p.c.h},${p.c.s}%,${l}%,${a * (s.light ? 0.14 : 0.22)})`
         ctx.beginPath()
-        ctx.arc(p.x, p.y, p.size * 3.2, 0, Math.PI * 2)
+        ctx.arc(p.x, p.y, size * 3.2, 0, Math.PI * 2)
         ctx.fill()
-        ctx.fillStyle = `hsla(${p.c.h},${p.c.s}%,${Math.min(l + 22, 96)}%,${a})`
+        ctx.fillStyle = `hsla(${p.c.h},${p.c.s}%,${s.light ? l + 6 : Math.min(l + 22, 96)}%,${a})`
         ctx.beginPath()
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+        ctx.arc(p.x, p.y, size, 0, Math.PI * 2)
         ctx.fill()
         return p.life > 0 && p.y < h + 40
       })
@@ -140,7 +144,7 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
       const c2 = Math.random() < 0.35 ? pick(COLOURS) : c
       s.flashes.push({ x, y, r: 100 * scale, a: 0.2, c })
       // Each spark needs its own trail array.
-      const add = (p) => s.parts.length < MAX_PARTICLES && s.parts.push({ ...p, trail: [] })
+      const add = (p) => s.parts.length < MAX_PARTICLES && s.parts.push({ ...p, c: s.light ? toLight(p.c) : p.c, trail: [] })
       const base = { drag: 0.965, g: 0.045, twinkle: false }
 
       if (type === 'ring') {
@@ -225,6 +229,10 @@ function Fireworks({ auto = false, rate = 1300 }, ref) {
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [])
+
+  useEffect(() => {
+    state.current.light = light
+  }, [light])
 
   // Steady show in the background while `auto` is on.
   useEffect(() => {
