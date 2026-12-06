@@ -3,7 +3,7 @@
 // Inside: the real cake to blow out on the left, a handwritten note on the right.
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Mic, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Mic, Sparkles } from 'lucide-react'
 import Cake from './Cake.jsx'
 
 // Flat-style cover drawing: a little cake between two flower sprigs.
@@ -108,6 +108,15 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
     else if (history.state?.card === 'note') history.back()
     else setAtNote(false)
   }
+  // Tapping the card opens it; tapping the open card closes it. Ignore taps while
+  // the cover is still swinging open, so a quick double tap does not shut it again.
+  const openedAt = useRef(0)
+  const toggle = (e) => {
+    if (!opened) {
+      openedAt.current = Date.now()
+      onOpen()
+    } else if (Date.now() - openedAt.current > 1200) close(e)
+  }
   const close = (e) => {
     e.stopPropagation()
     const depth = history.state?.card === 'note' ? 2 : history.state?.card === 'open' ? 1 : 0
@@ -128,11 +137,11 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
       >
         <div
           className={`gc ${opened ? 'open' : ''} ${atNote ? 'at-note' : ''} ${reduce ? 'still' : ''}`}
-          onClick={() => !opened && onOpen()}
-          role={opened ? undefined : 'button'}
-          tabIndex={opened ? undefined : 0}
-          aria-label={opened ? undefined : 'Open the birthday card'}
-          onKeyDown={(e) => !opened && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
+          onClick={toggle}
+          role="button"
+          tabIndex={0}
+          aria-label={opened ? 'Close the birthday card' : 'Open the birthday card'}
+          onKeyDown={(e) => e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle(e))}
         >
           {/* Right-hand (or lower) inside page: the handwritten note */}
           <div className="gc-page gc-inside">
@@ -201,13 +210,7 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
           </div>
         </div>
       </motion.div>
-      {opened ? (
-        <button className="gc-close" onClick={close}>
-          <X size={15} /> Close the card
-        </button>
-      ) : (
-        <p className="gc-hint">Tap the card to open it</p>
-      )}
+      <p className="gc-hint">{opened ? 'Tap the card to close it' : 'Tap the card to open it'}</p>
     </div>
   )
 }

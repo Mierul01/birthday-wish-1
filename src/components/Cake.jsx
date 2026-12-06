@@ -132,7 +132,12 @@ export default function Cake({ name, blown, onBlow }) {
       viewBox="0 60 400 380"
       role="img"
       aria-label={blown ? 'Birthday cake with the candles blown out' : 'Birthday cake with five lit candles'}
-      onClick={() => !blown && onBlow?.()}
+      onClick={(e) => {
+        // Blowing the candles should not also count as a tap that closes the card.
+        if (blown) return
+        e.stopPropagation()
+        onBlow?.()
+      }}
     >
       <defs>
         <linearGradient id="sideCream" x1="0" x2="1">
