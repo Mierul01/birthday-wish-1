@@ -1,7 +1,7 @@
 // "Kad" style: a folded paper greeting card on a pink table. Tap it and the
 // cover swings open in 3D (sideways on wide screens, upwards on phones).
 // Inside: the real cake to blow out on the left, a handwritten note on the right.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Mic, Sparkles } from 'lucide-react'
 import Cake from './Cake.jsx'
@@ -102,6 +102,26 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
   // Phones show one page at a time: the cake first, then the note once the wish is made.
   const [atNote, setAtNote] = useState(false)
 
+  // The message must never need scrolling: if a short screen cannot fit it, shrink
+  // the text a little at a time until it does.
+  const noteRef = useRef(null)
+  useLayoutEffect(() => {
+    const el = noteRef.current
+    if (!el) return
+    const fit = () => {
+      let f = 1
+      el.style.setProperty('--fit', f)
+      while (el.scrollHeight > el.clientHeight + 1 && f > 0.7) {
+        f -= 0.03
+        el.style.setProperty('--fit', f.toFixed(2))
+      }
+    }
+    fit()
+    document.fonts?.ready.then(fit)
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [card])
+
   // Each step (open card, then the note on phones) is a browser history entry, so the
   // phone's Back button steps back through the card and finally closes it.
   const closeRef = useRef(onClose)
@@ -180,7 +200,7 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
           {/* Right-hand (or lower) inside page: the handwritten note */}
           <div className="gc-page gc-inside">
             <NoteWash />
-            <div className="note">
+            <div className="note" ref={noteRef}>
               <p className="note-title">{card.title || 'Happy Birthday'}</p>
               <p className="note-to">
                 To {card.name}
