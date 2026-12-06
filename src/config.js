@@ -5,7 +5,7 @@ const params = new URLSearchParams(window.location.search)
 export const card = {
   name: params.get('name') || 'Ain Aleesya',
   age: params.get('age') || '',
-  from: params.get('from') || 'Abang',
+  from: params.get('from') || 'Abang Long',
   // Heading at the top of the note inside the card.
   title: 'Sanah Helwahh',
   hearts: '🤍❤️',
