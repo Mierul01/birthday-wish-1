@@ -203,7 +203,7 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
             <div className="note" ref={noteRef}>
               <p className="note-title">{card.title || 'Happy Birthday'}</p>
               <p className="note-to">
-                To {card.name}
+                {card.to || `To ${card.name}`}
                 {card.hearts && <span className="note-hearts"> {card.hearts}</span>}
                 {card.age && <span className="note-age"> · {card.age}</span>}
               </p>

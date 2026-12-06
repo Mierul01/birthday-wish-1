@@ -8,11 +8,11 @@ export const card = {
   from: params.get('from') || 'Abang Long',
   // Heading at the top of the note inside the card.
   title: 'Sanah Helwahh',
-  hearts: '🤍❤️',
+  // Line under the heading. Leave empty to show "To <name>".
+  to: 'to my little sister!',
+  hearts: '',
   wishes: [
-    'Semoga panjang umur, dimurahkan rezeki, dikurniakan kesihatan yang baik dan sentiasa berada dalam rahmat serta lindungan Allah SWT.',
-    'Semoga segala urusan dipermudahkan, setiap impian tercapai dan segala doa yang baik dimakbulkan. Semoga menjadi anak yang solehah, membanggakan Mama dan Abah serta berjaya di dunia dan akhirat.',
-    'Semoga dengan bertambahnya usia, buatkan diri menjadi semakin rajin tanpa mengeluh, semakin sabar tanpa mudah marah, semakin matang dalam setiap tindakan dan semakin rajin bangun awal pagi tanpa perlu dikejutkan berkali-kali.',
-    'May Allah bless every step of your journey and fill your heart with endless happiness. Enjoy your special day, keep smiling and always take good care of yourself. Be happyy! 🎉💐',
+    'May Allah bless you with a long life, abundant blessings, good health and His endless protection. May everything you do be made easier, all your dreams come true, and happiness follow you wherever you go. May you grow into a righteous daughter, make Mama and Abah proud, and achieve success in this world and the Hereafter.',
+    'No matter how much you grow, you will always be our little sister. Jangan lupa doakan semoga Abang Long sentiasa dimurahkan rezeki supaya boleh belanja makan sedap-sedap, belikan macam-macam dan tunaikan wishlistmu wahaii adik. May Allah always protect you and bless you with a beautiful life ahead. Much love!',
   ],
 }
