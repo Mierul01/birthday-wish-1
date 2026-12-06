@@ -64,6 +64,40 @@ function CoverArt() {
 
 const isPhone = () => window.matchMedia('(max-width: 720px)').matches
 
+// Soft watercolour wash behind the note: blurred blooms of colour in the corners
+// and a faint flower sprig, light enough that the writing stays easy to read.
+function NoteWash() {
+  return (
+    <svg className="note-wash" viewBox="0 0 300 414" preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <filter id="wash-blur" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="18" />
+        </filter>
+        <filter id="sprig-blur">
+          <feGaussianBlur stdDeviation="0.8" />
+        </filter>
+      </defs>
+      <g filter="url(#wash-blur)">
+        <ellipse cx="290" cy="20" rx="100" ry="72" fill="#f7a8bb" opacity=".85" />
+        <ellipse cx="226" cy="0" rx="52" ry="36" fill="#ffd2a8" opacity=".85" />
+        <ellipse cx="6" cy="404" rx="104" ry="74" fill="#ffc9a8" opacity=".85" />
+        <ellipse cx="84" cy="420" rx="56" ry="34" fill="#f7a8bb" opacity=".55" />
+        <ellipse cx="304" cy="290" rx="40" ry="66" fill="#bfe0f5" opacity=".5" />
+        <ellipse cx="-4" cy="170" rx="30" ry="50" fill="#d8ecc8" opacity=".45" />
+      </g>
+      <g filter="url(#sprig-blur)" opacity=".45" transform="translate(14 22) scale(.95)">
+        <path d="M0,70 C4,40 10,20 22,0" stroke="#7f9e72" strokeWidth="2.2" fill="none" />
+        <ellipse cx="8" cy="40" rx="9" ry="4" fill="#8fae80" transform="rotate(-50 8 40)" />
+        <ellipse cx="16" cy="22" rx="8" ry="3.6" fill="#8fae80" transform="rotate(40 16 22)" />
+        {[0, 72, 144, 216, 288].map((a) => (
+          <ellipse key={a} cx="22" cy="-8" rx="5" ry="8" fill="#ef8fa2" transform={`rotate(${a} 22 0)`} />
+        ))}
+        <circle cx="22" cy="0" r="3.4" fill="#f2b33d" />
+      </g>
+    </svg>
+  )
+}
+
 export default function GreetingCard({ card, opened, onOpen, onClose, blown, onBlow, listening, onMic, reduce, dark }) {
   // Phones show one page at a time: the cake first, then the note once the wish is made.
   const [atNote, setAtNote] = useState(false)
@@ -145,6 +179,7 @@ export default function GreetingCard({ card, opened, onOpen, onClose, blown, onB
         >
           {/* Right-hand (or lower) inside page: the handwritten note */}
           <div className="gc-page gc-inside">
+            <NoteWash />
             <div className="note">
               <p className="note-title">{card.title || 'Happy Birthday'}</p>
               <p className="note-to">
